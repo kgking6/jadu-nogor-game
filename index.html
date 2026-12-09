@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>জাদুর নগর</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;text-align:center;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(#24145c,#7544a5);
+ color:white;overflow-x:hidden
+}
+h1{color:#ffe66d;text-shadow:2px 3px #49216c}
+.game{
+ max-width:650px;margin:15px auto;
+ padding:12px;background:#251b50;
+ border:4px solid #e6baff;border-radius:20px
+}
+.stats{display:flex;justify-content:space-around;
+ background:#49347d;padding:12px;border-radius:12px}
+#world{
+ position:relative;height:320px;overflow:hidden;
+ border:3px solid #ffe66d;border-radius:15px;
+ background:linear-gradient(#73c9ed 0%,#d8f4ff 65%,#53bd72 65%);
+ margin-top:12px
+}
+.castle{position:absolute;bottom:105px;left:35%;
+ font-size:85px}
+.player{position:absolute;bottom:48px;left:35px;
+ font-size:42px;transition:left .15s}
+.gem{position:absolute;bottom:65px;right:80px;
+ font-size:30px;animation:shine .7s infinite alternate}
+.enemy{position:absolute;bottom:45px;right:15px;font-size:38px}
+@keyframes shine{to{transform:scale(1.3)}}
+#message{padding:12px;color:#ffe66d;min-height:45px}
+.controls{display:flex;justify-content:center;
+ gap:18px;margin:15px}
+button{
+ border:0;border-radius:14px;padding:15px 22px;
+ font-size:20px;background:#ffca52;
+ color:#38205e;font-weight:bold;cursor:pointer
+}
+button:active{transform:scale(.9)}
+#restart{background:#65e6b2;font-size:16px}
+</style>
+</head>
+<body>
+<h1>🏰 জাদুর নগর 🏰</h1>
+<p>✨ তোমার জাদুর অভিযান শুরু করো! ✨</p>
+
+<div class="game">
+ <div class="stats">
+  <span>💎 হীরা: <b id="score">0</b></span>
+  <span>❤️ জীবন: <b id="life">3</b></span>
+  <span>⭐ লেভেল: <b id="level">1</b></span>
+ </div>
+
+ <div id="world">
+  <div class="castle">🏰</div>
+  <div class="player" id="player">🧙</div>
+  <div class="gem" id="gem">💎</div>
+  <div class="enemy" id="enemy">👾</div>
+ </div>
+
+ <div id="message">হীরা সংগ্রহ করো এবং দানব থেকে বাঁচো!</div>
+
+ <div class="controls">
+  <button onclick="move(-1)">⬅️</button>
+  <button onclick="move(1)">➡️</button>
+  <button onclick="jump()">⬆️</button>
+ </div>
+ <button id="restart" onclick="restart()">🔄 আবার খেলো</button>
+</div>
+
+<script>
+let x=35,score=0,life=3,level=1;
+let jumping=false,playing=true;
+const player=document.getElementById("player");
+const gem=document.getElementById("gem");
+const enemy=document.getElementById("enemy");
+const world=document.getElementById("world");
+
+function move(n){
+ if(!playing)return;
+ x=Math.max(0,Math.min(world.clientWidth-48,x+n*25));
+ player.style.left=x+"px";
+ check();
+}
+function jump(){
+ if(!playing||jumping)return;
+ jumping=true;
+ player.style.bottom="145px";
+ setTimeout(()=>{
+  player.style.bottom="48px";
+  jumping=false;
+  check();
+ },650);
+}
+function check(){
+ let g=parseInt(gem.style.left||"0");
+ if(Math.abs(x-g)<38 && !jumping){
+  score+=10;
+  document.getElementById("score").innerText=score;
+  document.getElementById("message").innerText="দারুণ! 💎 তুমি হীরা পেয়েছ!";
+  newGem();
+  if(score%50===0){
+   level++;
+   document.getElementById("level").innerText=level;
+   document.getElementById("message").innerText="🎉 নতুন লেভেল!";
+  }
+ }
+}
+function newGem(){
+ let max=world.clientWidth-55;
+ gem.style.left=(Math.random()*max)+"px";
+ gem.style.right="auto";
+}
+function restart(){
+ x=35;score=0;life=3;level=1;playing=true;
+ player.style.left=x+"px";
+ player.style.bottom="48px";
+ document.getElementById("score").innerText=0;
+ document.getElementById("life").innerText=3;
+ document.getElementById("level").innerText=1;
+ document.getElementById("message").innerText="আবার অভিযান শুরু!";
+ newGem();
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft")move(-1);
+ if(e.key==="ArrowRight")move(1);
+ if(e.key==="ArrowUp"||e.key===" ")jump();
+});
+newGem();
+</script>
+</body>
+</html>
